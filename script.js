@@ -4,6 +4,8 @@ let index = 0;
 
 let score = 0;
 
+let gameRunning = false;
+
 const questions = [
     // {
     //     question: "What is the capital of Endia?",
@@ -55,49 +57,32 @@ function getOptions(options, answerKey, isHalted) {
         .join(" ");
 }
 
-async function start(index = 0) {
-    if (questions.length < 1) {
-        const response = await fetch(
-            "https://opentdb.com/api.php?amount=10&difficulty=medium&type=multiple"
-        );
-        const data = await response.json();
-        console.log(data.results);
-        questions.push(...data.results);
-        limit = questions.length;
-    }
-    timerValue = 10;
-    resetTimer();
-    if (index <= limit) {
-        showQuestions(index, false);
-        intervalSetter();
-    } else {
-        console.log("error occured");
-    }
-}
-
 function optionClicked(element) {
     const isCorrect = element.dataset.key;
 
-    if (isCorrect) score++;
+    if (isCorrect === "true") score++;
+
+    scoreUpdate();
     resetInterval();
+
+    showNextButton();
     showQuestions(index, true);
     disableButtons();
+
+    if (checkIfGameEnd()) {
+        gameEnd();
+    }
 }
 
 const nextButton = document.querySelector(".next");
+function showNextButton() {
+    nextButton.disabled = false;
+}
 
 nextButton.addEventListener("click", function () {
-    if (timerInterval) return;
-
-    if (index == limit - 1) {
-        gameEnd();
-    }
-
+    nextButton.disabled = true;
     index++;
 
-    if (index == limit - 1) {
-        this.disabled = true;
-    }
     if (index < limit) {
         start(index);
     }
@@ -111,6 +96,11 @@ function intervalSetter() {
 
         if (timerValue <= 0) {
             resetInterval();
+            if (checkIfGameEnd()) {
+                gameEnd();
+                return;
+            }
+
             showQuestions(index, true);
         } else {
             document.querySelector(".time-left").innerHTML = (
@@ -121,9 +111,23 @@ function intervalSetter() {
     }, 100);
 }
 
-function gameEnd() {
-    const scoreElement = document.querySelector(".score");
+function scoreUpdate() {
+    const scoreElement = document.querySelector(".score-number");
+    console.log(scoreElement);
     scoreElement.textContent = score;
+}
+
+function checkIfGameEnd() {
+    if (index == limit - 1) {
+        return true;
+    }
+    return false;
+}
+
+function gameEnd() {
+    gameRunning = false;
+
+    shuffleDisabled("restart");
 }
 
 function resetInterval() {
@@ -145,4 +149,39 @@ function restart() {
     window.location.reload();
 }
 
-start();
+const startButton = document.querySelector(".start");
+const restartButton = document.querySelector(".restart");
+startButton.addEventListener("click", () => start(0));
+restartButton.addEventListener("click", restart);
+
+function shuffleDisabled(whatToDisable) {
+    if (whatToDisable == "start") {
+        startButton.disabled = true;
+        restartButton.disabled = false;
+    } else {
+        startButton.disabled = false;
+
+        restartButton.disabled = true;
+    }
+}
+
+async function start(index = 0) {
+    shuffleDisabled("start");
+    if (questions.length < 1) {
+        const response = await fetch(
+            "https://opentdb.com/api.php?amount=10&difficulty=medium&type=multiple"
+        );
+        const data = await response.json();
+        console.log(data.results);
+        questions.push(...data.results);
+        limit = questions.length;
+    }
+    timerValue = 10;
+    resetTimer();
+    if (index <= limit) {
+        showQuestions(index, false);
+        intervalSetter();
+    } else {
+        console.log("error occured");
+    }
+}
