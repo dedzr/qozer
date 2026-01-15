@@ -8,10 +8,11 @@
         <script src="script.js" defer></script>
     </head>
     <body>
+        <h1 class="main-title">QOZER</h1>
         <div class="top-container">
             <button class="start">Start</button>
             <h3>Score: <span class="score-number">0</span></h3>
-            <button class="restart" disabled>Restart</button>
+            <button class="restart" disabled>Reset</button>
         </div>
         <div class="quiz-container">
             <div class="quiz-box">
@@ -33,6 +34,35 @@
                     <button class="next" disabled>Next</button>
                 </div>
             </div>
+        </div>
+        <div class="leaderboard d-none">
+            <h1>Leaderboard</h1>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- <tr>
+                        <td>1</td>
+                        <td>John Doe</td>
+                        <td>100</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>John Doe</td>
+                        <td>100</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>John Doe</td>
+                        <td>100</td>
+                    </tr> -->
+                </tbody>
+            </table>
         </div>
     </body>
 </html>

@@ -68,10 +68,6 @@ function optionClicked(element) {
     showNextButton();
     showQuestions(index, true);
     disableButtons();
-
-    if (checkIfGameEnd()) {
-        gameEnd();
-    }
 }
 
 const nextButton = document.querySelector(".next");
@@ -80,6 +76,9 @@ function showNextButton() {
 }
 
 nextButton.addEventListener("click", function () {
+    if (checkIfGameEnd()) {
+        gameEnd();
+    }
     nextButton.disabled = true;
     index++;
 
@@ -97,7 +96,6 @@ function intervalSetter() {
         if (timerValue <= 0) {
             resetInterval();
             if (checkIfGameEnd()) {
-                gameEnd();
                 return;
             }
 
@@ -124,10 +122,56 @@ function checkIfGameEnd() {
     return false;
 }
 
-function gameEnd() {
-    gameRunning = false;
+async function updateLeaderBroad() {
+    try {
+        const response = await fetch("http://localhost:3000/update", {
+            method: "PUT",
+            body: JSON.stringify({ score }),
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
 
-    shuffleDisabled("restart");
+        const data = await response.json();
+        console.log(data);
+    } catch (error) {
+        console.log("server error");
+    }
+}
+
+const leaderBoardData = [];
+
+async function fetchLeaderBoard() {
+    try {
+        const response = await fetch("http://localhost:3000/leaderboard");
+        const data = await response.json();
+
+        const dataArr = data.data.highScores;
+
+        leaderBoardData.push(...dataArr);
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+function populateLeaderBoard() {
+    const table = document.querySelector(".leaderboard-table");
+    const tableBody = document.querySelector(".leaderboard-table tbody");
+    leaderBoardData.forEach((data, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${index + 1}</td>
+            <td>${data.name}</td>
+            <td>${data.highScore}</td>`;
+        tableBody.appendChild(row);
+    });
+}
+
+async function gameEnd() {
+    await updateLeaderBroad();
+    await fetchLeaderBoard();
+    populateLeaderBoard();
+    document.querySelector(".quiz-container").classList.add("d-none");
+    document.querySelector(".leaderboard").classList.remove("d-none");
 }
 
 function resetInterval() {

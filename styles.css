@@ -4,16 +4,32 @@
     padding: 0;
 }
 
+.d-none {
+    display: none;
+}
+
+.d-show {
+    display: show;
+}
+
 body {
-    min-height: 150vh;
+    min-height: 100vh;
     font-family: Arial, Helvetica, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
+
     gap: 2rem;
     color: #333;
     background-color: #f4f4f9;
+}
+
+.main-title {
+    font-size: 4.5rem;
+    text-align: center;
+    color: coral;
+    text-decoration: underline;
 }
 
 .top-container {
@@ -51,7 +67,8 @@ body {
     background-color: red;
 }
 
-.quiz-container {
+.quiz-container,
+.leaderboard {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     padding: 2rem;
     max-width: 800px;
@@ -117,4 +134,8 @@ body {
 .next:disabled {
     background-color: gray;
     cursor: not-allowed;
+}
+
+.leaderboard-table {
+    margin: 0 auto;
 }
